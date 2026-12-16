@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ví Sinh Viên — Quản Lý Chi Tiêu Cá Nhân</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="app-shell" id="appShell">
+        <!-- MENU BAR BÊN TRÁI (LEFT SIDEBAR) -->
+        <aside class="left-sidebar" id="leftSidebar">
+            <div class="sidebar-brand">
+                <div class="brand-left">
+                    <span class="brand-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+                            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="brand-name">Ví Sinh Viên</div>
+                        <div class="brand-sub">Quản lý thu chi</div>
+                    </div>
+                </div>
+                <button type="button" id="closeSidebarBtn" class="btn-close-sidebar" aria-label="Đóng menu">&times;</button>
+            </div>
+
+            <nav class="side-nav" aria-label="Menu chính">
+                <div class="nav-section-label">Điều hướng</div>
+                <a href="#tong-quan" class="side-link active">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="#bieu-do" class="side-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                    <span>Biểu đồ thống kê</span>
+                </a>
+                <a href="#them-giao-dich" class="side-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                    <span>Thêm giao dịch</span>
+                </a>
+                <a href="#lich-su" class="side-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                    <span>Lịch sử giao dịch</span>
+                </a>
+                <a href="#danh-muc" class="side-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                    <span>Chi tiết danh mục</span>
+                </a>
+
+                <div class="nav-section-label">Tài khoản</div>
+                <a href="{{ url_for('export_csv', month=selected_month, type=selected_type, category=selected_category, q=search_query) }}" class="side-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Xuất file CSV</span>
+                </a>
+                <a href="{{ url_for('logout') }}" class="side-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span>Đăng xuất</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer-card">
+                <div class="sidebar-tip-title">Ngân sách tháng</div>
+                <div class="sidebar-tip-value">{{ budget_percent }}% đã dùng</div>
+                <div class="progress-track">
+                    <div class="progress-fill {% if budget_percent >= 100 %}danger{% elif budget_percent >= 80 %}warn{% endif %}" data-width="{{ [budget_percent, 100] | min }}"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- PHẦN NỘI DUNG BÊN PHẢI -->
+        <div class="app-main">
+            <!-- HEADER -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="menuToggle" class="btn btn-icon" title="Ẩn / Hiện thanh menu" aria-label="Ẩn / Hiện thanh menu" aria-expanded="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div>
+                        <h1 class="page-title">Bảng Điều Khiển Chi Tiêu</h1>
+                        <p class="page-subtitle">Dữ liệu lưu trữ an toàn trên SQLite</p>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <a id="exportCsvBtn" class="btn btn-outline" href="{{ url_for('export_csv', month=selected_month, type=selected_type, category=selected_category, q=search_query) }}">
+                        Xuất CSV
+                    </a>
+                    <button type="button" id="themeToggle" class="btn btn-icon" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                        </svg>
+                    </button>
+                    <div class="user-chip">
+                        <span class="avatar">{{ current_user[:2] | upper }}</span>
+                        <span class="user-name">{{ current_user }}</span>
+                    </div>
+                    <a href="{{ url_for('logout') }}" class="btn btn-ghost">Đăng xuất</a>
+                </div>
+            </header>
+
+            <main class="content-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alerts">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- BANNER -->
+                <section class="hero-banner" id="tong-quan">
+                    <div class="banner-text">
+                        <span class="banner-tag">Sổ Thu Chi Thông Minh • Dữ liệu 6 tháng</span>
+                        <h2>Kiểm soát dòng tiền cá nhân rõ ràng, dễ hiểu</h2>
+                        <p>
+                            Hiện tại bạn có <strong>{{ income_count + expense_count }} giao dịch</strong> được ghi nhận.
+                            Tổng thu nhập đạt <strong>{{ total_income | vnd }}</strong>, đã chi <strong>{{ total_expense | vnd }}</strong>
+                            và số dư còn lại là <strong>{{ balance | vnd }}</strong>.
+                        </p>
+                    </div>
+                    <div class="banner-actions">
+                        <a href="#them-giao-dich" class="btn btn-banner">+ Ghi nhận thu/chi mới</a>
+                    </div>
+                </section>
+
+                <!-- 4 THẺ KPI -->
+                <section class="summary-grid">
+                    <div class="card kpi-card income">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Tổng Thu Nhập</span>
+                            <span class="kpi-pill pill-income">+{{ income_count }} khoản</span>
+                        </div>
+                        <strong class="kpi-value">{{ total_income | vnd }}</strong>
+                        <span class="kpi-hint">{% if selected_month %}Tháng {{ selected_month }}{% else %}Tất cả thời gian{% endif %}</span>
+                    </div>
+
+                    <div class="card kpi-card expense">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Tổng Chi Tiêu</span>
+                            <span class="kpi-pill pill-expense">-{{ expense_count }} khoản</span>
+                        </div>
+                        <strong class="kpi-value">{{ total_expense | vnd }}</strong>
+                        <span class="kpi-hint">{% if selected_month %}Tháng {{ selected_month }}{% else %}Tất cả thời gian{% endif %}</span>
+                    </div>
+
+                    <div class="card kpi-card balance">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Số Dư Hiện Tại</span>
+                            <span class="kpi-pill {% if balance >= 0 %}pill-income{% else %}pill-expense{% endif %}">
+                                {% if balance >= 0 %}An toàn{% else %}Âm quỹ{% endif %}
+                            </span>
+                        </div>
+                        <strong class="kpi-value">{{ balance | vnd }}</strong>
+                        <span class="kpi-hint">Thu nhập trừ chi tiêu</span>
+                    </div>
+
+                    <div class="card kpi-card budget">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Hạn Mức Tháng {{ budget_month }}</span>
+                            <span class="kpi-pill {% if budget_percent >= 100 %}pill-expense{% elif budget_percent >= 80 %}pill-warn{% else %}pill-neutral{% endif %}">
+                                {{ budget_percent }}%
+                            </span>
+                        </div>
+                        <div class="progress-track" aria-label="Tiến độ ngân sách">
+                            <div class="progress-fill {% if budget_percent >= 100 %}danger{% elif budget_percent >= 80 %}warn{% endif %}" data-width="{{ [budget_percent, 100] | min }}"></div>
+                        </div>
+                        <span class="kpi-hint">Đã chi {{ budget_month_expense | vnd }} / {{ monthly_budget | vnd }}</span>
+                        <form action="{{ url_for('update_budget') }}" method="POST" class="budget-inline-form">
+                            <label for="monthly_budget" class="sr-only">Hạn mức tháng</label>
+                            <input type="number" id="monthly_budget" name="monthly_budget" value="{{ monthly_budget }}" min="1000" step="1" title="Nhập hạn mức chi tiêu tối đa mỗi tháng (VNĐ)">
+                            <button type="submit" class="btn-mini">Đổi hạn mức</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- BIỂU ĐỒ -->
+                <section class="charts-grid" id="bieu-do">
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h2>{{ chart_title }}</h2>
+                            <span class="badge">Biểu đồ cột</span>
+                        </div>
+                        {% if chart_stats %}
+                            <div class="chart-box">
+                                <canvas id="dailyChart"></canvas>
+                            </div>
+                        {% else %}
+                            <p class="empty-text">Chưa có dữ liệu để vẽ biểu đồ.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h2>Cơ Cấu Chi Tiêu</h2>
+                            <span class="badge">Theo danh mục</span>
+                        </div>
+                        {% if category_stats %}
+                            <div class="chart-box">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        {% else %}
+                            <p class="empty-text">Chưa có khoản chi nào để thống kê.</p>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <!-- FORM THÊM GIAO DỊCH (DỄ HIỂU) & BẢNG LỊCH SỬ (LỌC TẠI CHỖ) -->
+                <div class="workspace-grid">
+                    <div class="form-column">
+                        <section class="card form-guide-card" id="them-giao-dich">
+                            <div class="form-card-head">
+                                <h2>Ghi Chép Thu / Chi Mới</h2>
+                                <p class="muted-small">Làm theo 4 bước đơn giản bên dưới để lưu vào sổ.</p>
+                            </div>
+
+                            <form action="{{ url_for('add_transaction') }}" method="POST" class="tx-form">
+                                <!-- Bước 1 -->
+                                <div class="form-step">
+                                    <div class="step-label">1. Đây là khoản tiền gì?</div>
+                                    <div class="segmented" role="group" aria-label="Loại giao dịch">
+                                        <input type="radio" id="type_expense" name="type" value="expense" checked>
+                                        <label for="type_expense" class="seg-expense">Chi tiêu (Tiền ra -)</label>
+                                        <input type="radio" id="type_income" name="type" value="income">
+                                        <label for="type_income" class="seg-income">Thu nhập (Tiền vào +)</label>
+                                    </div>
+                                </div>
+
+                                <!-- Bước 2 -->
+                                <div class="form-step">
+                                    <label for="title" class="step-label">2. Tên khoản thu / chi</label>
+                                    <input type="text" id="title" name="title" placeholder="VD: Ăn trưa cơm tấm, Tiền điện, Lương..." required>
+                                </div>
+
+                                <!-- Bước 3 -->
+                                <div class="form-step">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="amount" class="step-label">3. Số tiền (VNĐ)</label>
+                                            <input type="number" id="amount" name="amount" min="1" step="1" placeholder="Nhập số tiền..." required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="date" class="step-label">Ngày thực hiện</label>
+                                            <input type="date" id="date" name="date" value="{{ today }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="quick-amounts" aria-label="Chọn nhanh số tiền">
+                                        <button type="button" class="chip-btn" data-add="50000">+50k</button>
+                                        <button type="button" class="chip-btn" data-add="100000">+100k</button>
+                                        <button type="button" class="chip-btn" data-add="200000">+200k</button>
+                                        <button type="button" class="chip-btn" data-add="500000">+500k</button>
+                                    </div>
+                                </div>
+
+                                <!-- Bước 4 -->
+                                <div class="form-step">
+                                    <div class="form-group">
+                                        <label for="category" class="step-label">4. Chọn danh mục &amp; Ghi chú</label>
+                                        <select id="category" name="category">
+                                            {% for cat in expense_categories %}
+                                                <option value="{{ cat }}">{{ cat }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <input type="text" id="note" name="note" placeholder="Ghi chú thêm (không bắt buộc)..." aria-label="Ghi chú">
+                                </div>
+
+                                <button type="submit" id="submitTxBtn" class="btn btn-primary btn-full">Lưu Khoản Chi</button>
+                            </form>
+                        </section>
+
+                        <section class="card" id="danh-muc">
+                            <h2>Chi Tiết Theo Danh Mục</h2>
+                            {% if category_stats %}
+                                <ul class="category-list">
+                                    {% for item in category_stats %}
+                                        <li>
+                                            <span>{{ item.category }}</span>
+                                            <strong>{{ item.total | vnd }}</strong>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="empty-text">Chưa có khoản chi nào.</p>
+                            {% endif %}
+                        </section>
+                    </div>
+
+                    <div class="table-column">
+                        <section class="card" id="lich-su">
+                            <div class="list-header">
+                                <div>
+                                    <h2>Lịch Sử Giao Dịch</h2>
+                                    <p class="muted-small" id="txCountText">Đang hiển thị {{ transactions | length }} giao dịch</p>
+                                </div>
+                                <span class="badge" id="filterStatusBadge" style="display:none;">Đang lọc...</span>
+                            </div>
+
+                            <!-- Thanh tìm kiếm & lọc tại chỗ (AJAX, không load lại trang) -->
+                            <form id="filterForm" action="{{ url_for('index') }}" method="GET" class="filter-bar" autocomplete="off">
+                                <input type="text" id="filterQ" name="q" value="{{ search_query }}" placeholder="Tìm nội dung hoặc ghi chú..." class="filter-search">
+                                <input type="month" id="filterMonth" name="month" value="{{ selected_month }}" title="Lọc theo tháng">
+                                <select id="filterType" name="type" title="Lọc theo loại">
+                                    <option value="all" {% if selected_type == 'all' %}selected{% endif %}>Tất cả loại</option>
+                                    <option value="expense" {% if selected_type == 'expense' %}selected{% endif %}>Chỉ Chi tiêu</option>
+                                    <option value="income" {% if selected_type == 'income' %}selected{% endif %}>Chỉ Thu nhập</option>
+                                </select>
+                                <select id="filterCategory" name="category" title="Lọc theo danh mục">
+                                    <option value="all">Tất cả danh mục</option>
+                                    {% for cat in all_categories %}
+                                        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-secondary">Lọc</button>
+                                <button type="button" id="resetFilterBtn" class="btn btn-ghost">Đặt lại</button>
+                            </form>
+
+                            <div id="txTableContainer"></div>
+                            <div id="paginationBar" class="pagination-bar" style="display: none;"></div>
+                        </section>
+                    </div>
+                </div>
+            </main>
+
+            <!-- FOOTER 4 CỘT -->
+            <footer class="site-footer">
+                <div class="footer-grid">
+                    <div class="footer-col">
+                        <h3>Giới thiệu</h3>
+                        <p>
+                            <strong>Ví Sinh Viên</strong> là ứng dụng web giúp sinh viên ghi chép thu chi hằng ngày,
+                            theo dõi ngân sách tháng và hình thành thói quen tài chính lành mạnh.
+                        </p>
+                    </div>
+
+                    <div class="footer-col">
+                        <h3>Công nghệ sử dụng</h3>
+                        <ul>
+                            <li>Python 3 &amp; Flask Framework</li>
+                            <li>Cơ sở dữ liệu SQLite (sqlite3)</li>
+                            <li>HTML5, CSS3 Responsive &amp; Dark Mode</li>
+                            <li>Chart.js vẽ biểu đồ trực quan</li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col">
+                        <h3>Đội ngũ</h3>
+                        <ul>
+                            <li>Product &amp; UI/UX: Nhóm Sinh Viên CNTT</li>
+                            <li>Backend Python &amp; SQLite: Nhóm Sinh Viên CNTT</li>
+                            <li>Kiểm thử &amp; Tài liệu: QA Student Lab</li>
+                            <li>Hỗ trợ: totruongthanh230803@gmail.com</li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col">
+                        <h3>Khách hàng hợp tác</h3>
+                        <ul>
+                            <li>Câu lạc bộ Sinh viên Khởi nghiệp</li>
+                            <li>Ban Quản lý Ký túc xá ĐHQG</li>
+                            <li>Cộng đồng Lập trình Python Trẻ</li>
+                            <li>Chương trình Kỹ năng Tài chính SV</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <span>&copy; 2026 Ví Sinh Viên. Thiết kế dành cho sinh viên học lập trình Web.</span>
+                    <div class="footer-links">
+                        <a href="#tong-quan">Tổng quan</a>
+                        <a href="#bieu-do">Biểu đồ</a>
+                        <a href="#lich-su">Lịch sử</a>
+                        <a href="{{ url_for('export_csv') }}">Tải CSV</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Dữ liệu JSON từ Flask truyền sang JavaScript (tránh lỗi cú pháp JS trong VS Code) -->
+    <textarea id="appData" hidden>{{ app_payload | tojson }}</textarea>
+
+    <script>
+        const appData = JSON.parse(document.getElementById("appData").value);
+
+        // Áp dụng độ rộng thanh tiến độ ngân sách
+        document.querySelectorAll(".progress-fill[data-width]").forEach((el) => {
+            el.style.width = `${el.dataset.width}%`;
+        });
+
+        // 1. MENU HAMBURGER HOẠT ĐỘNG TRÊN CẢ DESKTOP & MOBILE
+        const appShell = document.getElementById("appShell");
+        const menuToggle = document.getElementById("menuToggle");
+        const leftSidebar = document.getElementById("leftSidebar");
+        const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+        const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+
+        function toggleMenu() {
+            const isMobile = window.innerWidth <= 860;
+            if (isMobile) {
+                const isOpen = leftSidebar.classList.toggle("open");
+                sidebarBackdrop.classList.toggle("show", isOpen);
+                menuToggle.setAttribute("aria-expanded", String(isOpen));
+            } else {
+                const isCollapsed = appShell.classList.toggle("sidebar-collapsed");
+                menuToggle.setAttribute("aria-expanded", String(!isCollapsed));
+            }
+        }
+
+        function closeMobileMenu() {
+            leftSidebar.classList.remove("open");
+            sidebarBackdrop.classList.remove("show");
+        }
+
+        menuToggle.addEventListener("click", toggleMenu);
+        closeSidebarBtn.addEventListener("click", closeMobileMenu);
+        sidebarBackdrop.addEventListener("click", closeMobileMenu);
+
+        document.querySelectorAll(".side-link").forEach((link) => {
+            link.addEventListener("click", () => {
+                if (link.getAttribute("href").startsWith("#")) {
+                    document.querySelectorAll(".side-link").forEach((el) => el.classList.remove("active"));
+                    link.classList.add("active");
+                    closeMobileMenu();
+                }
+            });
+        });
+
+        // 2. DARK / LIGHT MODE
+        const themeToggle = document.getElementById("themeToggle");
+        if (localStorage.getItem("theme") === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+        }
+        themeToggle.addEventListener("click", () => {
+            const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+            const nextTheme = isDark ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", nextTheme);
+            localStorage.setItem("theme", nextTheme);
+        });
+
+        // 3. FORM THÊM GIAO DỊCH: ĐỔI DANH MỤC, NÚT SUBMIT & CHỌN NHANH SỐ TIỀN
+        const expenseCats = appData.expenseCategories;
+        const incomeCats = appData.incomeCategories;
+        const categorySelect = document.getElementById("category");
+        const submitTxBtn = document.getElementById("submitTxBtn");
+        const amountInput = document.getElementById("amount");
+
+        document.querySelectorAll('input[name="type"]').forEach((radio) => {
+            radio.addEventListener("change", (e) => {
+                const isIncome = e.target.value === "income";
+                const list = isIncome ? incomeCats : expenseCats;
+                categorySelect.innerHTML = list.map((c) => `<option value="${c}">${c}</option>`).join("");
+                submitTxBtn.textContent = isIncome ? "Lưu Khoản Thu" : "Lưu Khoản Chi";
+                submitTxBtn.classList.toggle("btn-income", isIncome);
+            });
+        });
+
+        document.querySelectorAll(".chip-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const current = parseInt(amountInput.value || "0", 10);
+                const addVal = parseInt(btn.dataset.add, 10);
+                amountInput.value = current + addVal;
+                amountInput.focus();
+            });
+        });
+
+        // 4. PHÂN TRANG & LỌC LỊCH SỬ GIAO DỊCH TẠI CHỖ (KHÔNG LOAD LẠI TRANG)
+        const PAGE_SIZE = 10;
+        let currentPage = 1;
+        let showAllRows = false;
+        let currentTransactions = appData.transactions;
+
+        const filterForm = document.getElementById("filterForm");
+        const filterQ = document.getElementById("filterQ");
+        const filterMonth = document.getElementById("filterMonth");
+        const filterType = document.getElementById("filterType");
+        const filterCategory = document.getElementById("filterCategory");
+        const resetFilterBtn = document.getElementById("resetFilterBtn");
+        const txTableContainer = document.getElementById("txTableContainer");
+        const paginationBar = document.getElementById("paginationBar");
+        const txCountText = document.getElementById("txCountText");
+        const filterStatusBadge = document.getElementById("filterStatusBadge");
+        const exportCsvBtn = document.getElementById("exportCsvBtn");
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function renderTransactionsTable() {
+            const total = currentTransactions.length;
+            txCountText.textContent = `Đang hiển thị ${total} giao dịch`;
+
+            if (total === 0) {
+                txTableContainer.innerHTML = `
+                    <div class="empty-state">
+                        <p class="empty-text">Không tìm thấy giao dịch nào phù hợp.</p>
+                        <p class="muted-small">Hãy thử đặt lại bộ lọc hoặc thêm giao dịch mới.</p>
+                    </div>`;
+                paginationBar.style.display = "none";
+                return;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = showAllRows ? 0 : (currentPage - 1) * PAGE_SIZE;
+            const visibleRows = showAllRows ? currentTransactions : currentTransactions.slice(startIdx, startIdx + PAGE_SIZE);
+
+            const rowsHtml = visibleRows.map((tx) => {
+                const sign = tx.type === "income" ? "+" : "-";
+                const noteHtml = tx.note ? `<div class="tx-note">${escapeHtml(tx.note)}</div>` : "";
+                return `
+                    <tr>
+                        <td class="nowrap date-cell">${escapeHtml(tx.date)}</td>
+                        <td>
+                            <div class="tx-title">${escapeHtml(tx.title)}</div>
+                            ${noteHtml}
+                        </td>
+                        <td><span class="badge">${escapeHtml(tx.category)}</span></td>
+                        <td class="text-right nowrap amount ${tx.type}">${sign}${escapeHtml(tx.amount_vnd)}</td>
+                        <td class="text-center nowrap actions">
+                            <a href="/edit/${tx.id}" class="btn-link">Sửa</a>
+                            <form action="/delete/${tx.id}" method="POST" class="inline-form" onsubmit="return confirm('Bạn chắc chắn muốn xóa giao dịch này?');">
+                                <button type="submit" class="btn-link danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>`;
+            }).join("");
+
+            txTableContainer.innerHTML = `
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Nội dung</th>
+                                <th>Danh mục</th>
+                                <th class="text-right">Số tiền</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>`;
+
+            // Render thanh phân trang nếu có nhiều hơn 10 dòng
+            if (total <= PAGE_SIZE) {
+                paginationBar.style.display = "none";
+                return;
+            }
+
+            paginationBar.style.display = "flex";
+            let pageBtns = "";
+            if (!showAllRows) {
+                pageBtns += `<button type="button" class="page-btn" ${currentPage === 1 ? "disabled" : ""} data-page="${currentPage - 1}">← Trước</button>`;
+                for (let p = 1; p <= totalPages; p++) {
+                    pageBtns += `<button type="button" class="page-btn ${p === currentPage ? "active" : ""}" data-page="${p}">${p}</button>`;
+                }
+                pageBtns += `<button type="button" class="page-btn" ${currentPage === totalPages ? "disabled" : ""} data-page="${currentPage + 1}">Sau →</button>`;
+            }
+            const toggleLabel = showAllRows ? "Thu gọn (10/trang)" : `Xem tất cả (${total})`;
+
+            paginationBar.innerHTML = `
+                <div class="pagination-info">
+                    ${showAllRows ? `Đang xem tất cả ${total} giao dịch` : `Trang ${currentPage} / ${totalPages} (hiển thị ${visibleRows.length}/${total})`}
+                </div>
+                <div class="pagination-controls">
+                    ${pageBtns}
+                    <button type="button" class="page-btn page-toggle" id="toggleShowAllBtn">${toggleLabel}</button>
+                </div>`;
+
+            paginationBar.querySelectorAll("[data-page]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    currentPage = parseInt(btn.dataset.page, 10);
+                    renderTransactionsTable();
+                });
+            });
+
+            document.getElementById("toggleShowAllBtn").addEventListener("click", () => {
+                showAllRows = !showAllRows;
+                currentPage = 1;
+                renderTransactionsTable();
+            });
+        }
+
+        async function applyAjaxFilter() {
+            const params = new URLSearchParams({
+                q: filterQ.value.trim(),
+                month: filterMonth.value,
+                type: filterType.value,
+                category: filterCategory.value,
+            });
+
+            filterStatusBadge.style.display = "inline-block";
+
+            try {
+                const res = await fetch(`/api/transactions?${params.toString()}`);
+                if (!res.ok) throw new Error("API error");
+                const data = await res.json();
+
+                currentTransactions = data.transactions;
+                currentPage = 1;
+                exportCsvBtn.href = `/export?${params.toString()}`;
+                renderTransactionsTable();
+            } catch (err) {
+                filterForm.submit();
+            } finally {
+                filterStatusBadge.style.display = "none";
+            }
+        }
+
+        // Khởi tạo bảng phân trang ngay khi mở trang
+        renderTransactionsTable();
+
+        filterForm.addEventListener("submit", (e) => {
+            e.preventDefault(); // Chặn reload trang!
+            applyAjaxFilter();
+        });
+
+        [filterMonth, filterType, filterCategory].forEach((el) => {
+            el.addEventListener("change", applyAjaxFilter);
+        });
+
+        let searchTimer;
+        filterQ.addEventListener("input", () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(applyAjaxFilter, 250);
+        });
+
+        resetFilterBtn.addEventListener("click", () => {
+            filterQ.value = "";
+            filterMonth.value = "";
+            filterType.value = "all";
+            filterCategory.value = "all";
+            applyAjaxFilter();
+        });
+
+        // 5. BIỂU ĐỒ CHART.JS VỚI HIỆU ỨNG HOVER NỔI KHỐI & TOOLTIP VNĐ
+        function formatVndJs(val) {
+            return Number(val || 0).toLocaleString("vi-VN") + " đ";
+        }
+
+        const chartData = appData.chartStats;
+        const dailyCanvas = document.getElementById("dailyChart");
+        if (dailyCanvas && chartData.length > 0) {
+            new Chart(dailyCanvas, {
+                type: "bar",
+                data: {
+                    labels: chartData.map((d) => d.label),
+                    datasets: [
+                        {
+                            label: "Thu nhập",
+                            data: chartData.map((d) => d.income),
+                            backgroundColor: "rgba(22, 163, 74, 0.85)",
+                            hoverBackgroundColor: "#22c55e",
+                            hoverBorderColor: "#ffffff",
+                            hoverBorderWidth: 2,
+                            borderRadius: 8,
+                            borderSkipped: false,
+                        },
+                        {
+                            label: "Chi tiêu",
+                            data: chartData.map((d) => d.expense),
+                            backgroundColor: "rgba(239, 68, 68, 0.85)",
+                            hoverBackgroundColor: "#f87171",
+                            hoverBorderColor: "#ffffff",
+                            hoverBorderWidth: 2,
+                            borderRadius: 8,
+                            borderSkipped: false,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 450 },
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: { position: "bottom", labels: { usePointStyle: true, padding: 16 } },
+                        tooltip: {
+                            backgroundColor: "rgba(15, 23, 42, 0.92)",
+                            padding: 12,
+                            cornerRadius: 10,
+                            titleFont: { size: 13, weight: "bold" },
+                            bodyFont: { size: 12 },
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.dataset.label}: ${formatVndJs(ctx.parsed.y)}`,
+                            },
+                        },
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: (v) => (v >= 1000000 ? (v / 1000000) + "tr" : v.toLocaleString("vi-VN")),
+                            },
+                        },
+                    },
+                },
+            });
+        }
+
+        const catData = appData.categoryStats;
+        const catCanvas = document.getElementById("categoryChart");
+        if (catCanvas && catData.length > 0) {
+            const totalCat = catData.reduce((sum, item) => sum + item.total, 0);
+            new Chart(catCanvas, {
+                type: "doughnut",
+                data: {
+                    labels: catData.map((c) => c.category),
+                    datasets: [{
+                        data: catData.map((c) => c.total),
+                        backgroundColor: ["#2563eb", "#16a34a", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899", "#64748b"],
+                        hoverOffset: 18,
+                        hoverBorderColor: "#ffffff",
+                        hoverBorderWidth: 3,
+                        borderRadius: 6,
+                        spacing: 3,
+                        borderWidth: 0,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: 10 },
+                    cutout: "60%",
+                    animation: { animateScale: true, duration: 450 },
+                    plugins: {
+                        legend: { position: "right", labels: { usePointStyle: true, padding: 12 } },
+                        tooltip: {
+                            backgroundColor: "rgba(15, 23, 42, 0.92)",
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed;
+                                    const pct = totalCat > 0 ? ((val / totalCat) * 100).toFixed(1) : 0;
+                                    return ` ${ctx.label}: ${formatVndJs(val)} (${pct}%)`;
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        }
+    </script>
+</body>
+</html>

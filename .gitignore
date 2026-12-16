@@ -1,0 +1,17 @@
+# Moi truong ao Python (khong day len GitHub, moi may tu tao tu requirements.txt)
+.venv/
+venv/
+ENV/
+
+# File cache bien dich cua Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database SQLite cuc bo (database.py tu dong tao moi va nap 6 thang du lieu mau khi chay)
+*.db
+*.sqlite3
+
+# File tam cua he dieu hanh
+.DS_Store
+Thumbs.db

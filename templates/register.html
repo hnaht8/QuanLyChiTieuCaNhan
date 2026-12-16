@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Tài Khoản — Ví Sinh Viên</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+    <div class="auth-card card">
+        <div class="auth-brand">
+            <span class="brand-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <line x1="19" y1="8" x2="19" y2="14"/>
+                    <line x1="22" y1="11" x2="16" y2="11"/>
+                </svg>
+            </span>
+            <div>
+                <h1>Tạo Tài Khoản Mới</h1>
+                <p class="muted-small">Sổ thu chi riêng tư của bạn trên SQLite</p>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alerts">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('register') }}" method="POST" class="tx-form">
+            <div class="form-group">
+                <label for="full_name">Họ và tên</label>
+                <input type="text" id="full_name" name="full_name" placeholder="VD: Trần Văn Nam" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Tên đăng nhập (không dấu cách)</label>
+                <input type="text" id="username" name="username" minlength="3" placeholder="VD: namtran2026" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật khẩu (ít nhất 6 ký tự)</label>
+                <input type="password" id="password" name="password" minlength="6" placeholder="Nhập mật khẩu..." required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Xác nhận mật khẩu</label>
+                <input type="password" id="confirm_password" name="confirm_password" minlength="6" placeholder="Nhập lại mật khẩu..." required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Đăng Ký Tài Khoản</button>
+        </form>
+
+        <p class="auth-switch">
+            Đã có tài khoản? <a href="{{ url_for('login') }}">Đăng nhập tại đây</a>
+        </p>
+    </div>
+
+    <script>
+        if (localStorage.getItem("theme") === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+        }
+    </script>
+</body>
+</html>

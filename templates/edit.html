@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sửa Giao Dịch — Ví Sinh Viên</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-main" style="min-height: 100vh; display: flex; flex-direction: column;">
+        <header class="topbar">
+            <div class="topbar-left">
+                <div>
+                    <h1 class="page-title">Chỉnh Sửa Giao Dịch #{{ tx.id }}</h1>
+                    <p class="page-subtitle">Cập nhật thông tin thu chi trong SQLite</p>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <a href="{{ url_for('index') }}" class="btn btn-outline">Quay lại trang chủ</a>
+            </div>
+        </header>
+
+        <main class="content-body" style="flex: 1;">
+            <div class="edit-wrap">
+                <section class="card">
+                    <form action="{{ url_for('edit_transaction', tx_id=tx.id) }}" method="POST" class="tx-form">
+                        <div class="segmented">
+                            <input type="radio" id="edit_expense" name="type" value="expense" {% if tx.type == 'expense' %}checked{% endif %}>
+                            <label for="edit_expense">Chi tiêu (-)</label>
+                            <input type="radio" id="edit_income" name="type" value="income" {% if tx.type == 'income' %}checked{% endif %}>
+                            <label for="edit_income">Thu nhập (+)</label>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="title">Nội dung</label>
+                            <input type="text" id="title" name="title" value="{{ tx.title }}" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="amount">Số tiền (VNĐ)</label>
+                                <input type="number" id="amount" name="amount" min="1" value="{{ tx.amount }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="date">Ngày</label>
+                                <input type="date" id="date" name="date" value="{{ tx.date }}" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Danh mục</label>
+                            <select id="category" name="category">
+                                {% for cat in categories %}
+                                    <option value="{{ cat }}" {% if tx.category == cat %}selected{% endif %}>{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="note">Ghi chú</label>
+                            <input type="text" id="note" name="note" value="{{ tx.note }}">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-full">Lưu Thay Đổi</button>
+                    </form>
+                </section>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div><strong>Ví Sinh Viên</strong> — Python • Flask • SQLite</div>
+                <div class="footer-links"><a href="{{ url_for('index') }}">Trang chủ</a></div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        if (localStorage.getItem("theme") === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+        }
+    </script>
+</body>
+</html>
