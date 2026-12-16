@@ -1,49 +1,50 @@
-/* Biến màu cho giao diện Sáng & Tối */
+/* Biến màu Fintech hiện đại cho giao diện Sáng & Tối */
 :root {
-    --bg: #f1f5f9;
+    --bg: #f8fafc;
     --surface: #ffffff;
-    --surface-2: #f8fafc;
+    --surface-2: #f1f5f9;
     --border: #e2e8f0;
     --text: #0f172a;
     --muted: #64748b;
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --income: #16a34a;
-    --income-bg: #dcfce7;
-    --expense: #dc2626;
-    --expense-bg: #fee2e2;
-    --warn: #d97706;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --income: #10b981;
+    --income-bg: #d1fae5;
+    --expense: #f43f5e;
+    --expense-bg: #ffe4e6;
+    --warn: #f59e0b;
     --warn-bg: #fef3c7;
-    --radius: 14px;
-    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
 }
 
 [data-theme="dark"] {
-    --bg: #0b1120;
-    --surface: #1e293b;
-    --surface-2: #0f172a;
-    --border: #334155;
-    --text: #f1f5f9;
+    --bg: #090d16;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #1f2937;
+    --text: #f8fafc;
     --muted: #94a3b8;
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --income: #4ade80;
-    --income-bg: rgba(34, 197, 94, 0.16);
-    --expense: #f87171;
-    --expense-bg: rgba(239, 68, 68, 0.16);
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+    --income: #34d399;
+    --income-bg: rgba(16, 185, 129, 0.14);
+    --expense: #fb7185;
+    --expense-bg: rgba(244, 63, 94, 0.14);
     --warn: #fbbf24;
-    --warn-bg: rgba(245, 158, 11, 0.16);
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 
 body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background-color: var(--bg);
     color: var(--text);
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
 .sr-only {
@@ -600,4 +601,172 @@ tbody tr:hover {
 
 .topbar {
     backdrop-filter: blur(8px);
+}
+
+
+/* ==================== FINTECH UI COMPONENTS ==================== */
+.hero-compact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+}
+
+.banner-pill {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: rgba(79, 70, 229, 0.1);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+}
+
+.hero-compact-left h2 {
+    font-size: 1.28rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 2px;
+}
+
+.hero-compact-left p {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.text-income { color: var(--income); }
+.text-expense { color: var(--expense); }
+
+.kpi-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.kpi-icon-box {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.icon-income { background: var(--income-bg); color: var(--income); }
+.icon-expense { background: var(--expense-bg); color: var(--expense); }
+.icon-balance { background: rgba(79, 70, 229, 0.12); color: var(--primary); }
+.icon-budget { background: var(--warn-bg); color: var(--warn); }
+
+/* TOAST THÔNG BÁO NỔI */
+.toast-stack {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 360px;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.22);
+    font-size: 0.88rem;
+    font-weight: 600;
+    animation: toastIn 0.22s ease;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast-hide {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+
+.toast-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.toast-success .toast-dot { background: var(--income); }
+.toast-error .toast-dot { background: var(--expense); }
+
+.toast-msg { flex: 1; }
+
+.toast-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.15rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 4px;
+}
+
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* MODAL XÁC NHẬN XÓA */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(4px);
+    display: grid;
+    place-items: center;
+    padding: 16px;
+}
+
+.modal-backdrop[hidden] {
+    display: none;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 24px;
+    margin-bottom: 0;
+    animation: toastIn 0.18s ease;
+}
+
+.modal-card h3 {
+    font-size: 1.08rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.modal-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.btn-danger {
+    background: var(--expense);
+    color: #fff;
+    border: none;
+}
+
+.btn-danger:hover {
+    filter: brightness(0.92);
 }

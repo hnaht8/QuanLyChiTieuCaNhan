@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sửa Giao Dịch — Ví Sinh Viên</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -16,12 +19,21 @@
                 </div>
             </div>
             <div class="topbar-right">
-                <a href="{{ url_for('index') }}" class="btn btn-outline">Quay lại trang chủ</a>
+                <a href="{{ url_for('index') }}" class="btn btn-outline">← Quay lại trang chủ</a>
             </div>
         </header>
 
         <main class="content-body" style="flex: 1;">
             <div class="edit-wrap">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alerts" style="margin-bottom: 16px;">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
                 <section class="card">
                     <form action="{{ url_for('edit_transaction', tx_id=tx.id) }}" method="POST" class="tx-form">
                         <div class="segmented">

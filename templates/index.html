@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ví Sinh Viên — Quản Lý Chi Tiêu Cá Nhân</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
@@ -106,27 +109,30 @@
             <main class="content-body">
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% if messages %}
-                        <div class="alerts">
+                        <div class="toast-stack" id="toastStack" aria-live="polite">
                             {% for category, message in messages %}
-                                <div class="alert alert-{{ category }}">{{ message }}</div>
+                                <div class="toast toast-{{ category }}">
+                                    <span class="toast-dot"></span>
+                                    <span class="toast-msg">{{ message }}</span>
+                                    <button type="button" class="toast-close" aria-label="Đóng thông báo">&times;</button>
+                                </div>
                             {% endfor %}
                         </div>
                     {% endif %}
                 {% endwith %}
 
-                <!-- BANNER -->
-                <section class="hero-banner" id="tong-quan">
-                    <div class="banner-text">
-                        <span class="banner-tag">Sổ Thu Chi Thông Minh • Dữ liệu 6 tháng</span>
-                        <h2>Kiểm soát dòng tiền cá nhân rõ ràng, dễ hiểu</h2>
+                <!-- THANH CHÀO NHANH & HÀNH ĐỘNG CHÍNH -->
+                <section class="hero-compact" id="tong-quan">
+                    <div class="hero-compact-left">
+                        <span class="banner-pill">Sổ Thu Chi • Dữ liệu 6 tháng</span>
+                        <h2>Xin chào, {{ current_user }}</h2>
                         <p>
-                            Hiện tại bạn có <strong>{{ income_count + expense_count }} giao dịch</strong> được ghi nhận.
-                            Tổng thu nhập đạt <strong>{{ total_income | vnd }}</strong>, đã chi <strong>{{ total_expense | vnd }}</strong>
-                            và số dư còn lại là <strong>{{ balance | vnd }}</strong>.
+                            Đang theo dõi <strong>{{ income_count + expense_count }} giao dịch</strong>
+                            • Số dư hiện tại: <strong class="{% if balance >= 0 %}text-income{% else %}text-expense{% endif %}">{{ balance | vnd }}</strong>
                         </p>
                     </div>
-                    <div class="banner-actions">
-                        <a href="#them-giao-dich" class="btn btn-banner">+ Ghi nhận thu/chi mới</a>
+                    <div class="hero-compact-actions">
+                        <a href="#them-giao-dich" class="btn btn-primary">+ Ghi giao dịch mới</a>
                     </div>
                 </section>
 
@@ -134,8 +140,13 @@
                 <section class="summary-grid">
                     <div class="card kpi-card income">
                         <div class="kpi-top">
-                            <span class="kpi-label">Tổng Thu Nhập</span>
-                            <span class="kpi-pill pill-income">+{{ income_count }} khoản</span>
+                            <div class="kpi-title-wrap">
+                                <span class="kpi-icon-box icon-income" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                                </span>
+                                <span class="kpi-label">Tổng Thu Nhập</span>
+                            </div>
+                            <span class="kpi-pill pill-income">+{{ income_count }}</span>
                         </div>
                         <strong class="kpi-value">{{ total_income | vnd }}</strong>
                         <span class="kpi-hint">{% if selected_month %}Tháng {{ selected_month }}{% else %}Tất cả thời gian{% endif %}</span>
@@ -143,8 +154,13 @@
 
                     <div class="card kpi-card expense">
                         <div class="kpi-top">
-                            <span class="kpi-label">Tổng Chi Tiêu</span>
-                            <span class="kpi-pill pill-expense">-{{ expense_count }} khoản</span>
+                            <div class="kpi-title-wrap">
+                                <span class="kpi-icon-box icon-expense" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                                </span>
+                                <span class="kpi-label">Tổng Chi Tiêu</span>
+                            </div>
+                            <span class="kpi-pill pill-expense">-{{ expense_count }}</span>
                         </div>
                         <strong class="kpi-value">{{ total_expense | vnd }}</strong>
                         <span class="kpi-hint">{% if selected_month %}Tháng {{ selected_month }}{% else %}Tất cả thời gian{% endif %}</span>
@@ -152,7 +168,12 @@
 
                     <div class="card kpi-card balance">
                         <div class="kpi-top">
-                            <span class="kpi-label">Số Dư Hiện Tại</span>
+                            <div class="kpi-title-wrap">
+                                <span class="kpi-icon-box icon-balance" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                                </span>
+                                <span class="kpi-label">Số Dư Hiện Tại</span>
+                            </div>
                             <span class="kpi-pill {% if balance >= 0 %}pill-income{% else %}pill-expense{% endif %}">
                                 {% if balance >= 0 %}An toàn{% else %}Âm quỹ{% endif %}
                             </span>
@@ -163,7 +184,12 @@
 
                     <div class="card kpi-card budget">
                         <div class="kpi-top">
-                            <span class="kpi-label">Hạn Mức Tháng {{ budget_month }}</span>
+                            <div class="kpi-title-wrap">
+                                <span class="kpi-icon-box icon-budget" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                </span>
+                                <span class="kpi-label">Hạn Mức {{ budget_month }}</span>
+                            </div>
                             <span class="kpi-pill {% if budget_percent >= 100 %}pill-expense{% elif budget_percent >= 80 %}pill-warn{% else %}pill-neutral{% endif %}">
                                 {{ budget_percent }}%
                             </span>
@@ -328,50 +354,10 @@
                 </div>
             </main>
 
-            <!-- FOOTER 4 CỘT -->
+            <!-- FOOTER TINH GIẢN -->
             <footer class="site-footer">
-                <div class="footer-grid">
-                    <div class="footer-col">
-                        <h3>Giới thiệu</h3>
-                        <p>
-                            <strong>Ví Sinh Viên</strong> là ứng dụng web giúp sinh viên ghi chép thu chi hằng ngày,
-                            theo dõi ngân sách tháng và hình thành thói quen tài chính lành mạnh.
-                        </p>
-                    </div>
-
-                    <div class="footer-col">
-                        <h3>Công nghệ sử dụng</h3>
-                        <ul>
-                            <li>Python 3 &amp; Flask Framework</li>
-                            <li>Cơ sở dữ liệu SQLite (sqlite3)</li>
-                            <li>HTML5, CSS3 Responsive &amp; Dark Mode</li>
-                            <li>Chart.js vẽ biểu đồ trực quan</li>
-                        </ul>
-                    </div>
-
-                    <div class="footer-col">
-                        <h3>Đội ngũ</h3>
-                        <ul>
-                            <li>Product &amp; UI/UX: Nhóm Sinh Viên CNTT</li>
-                            <li>Backend Python &amp; SQLite: Nhóm Sinh Viên CNTT</li>
-                            <li>Kiểm thử &amp; Tài liệu: QA Student Lab</li>
-                            <li>Hỗ trợ: totruongthanh230803@gmail.com</li>
-                        </ul>
-                    </div>
-
-                    <div class="footer-col">
-                        <h3>Khách hàng hợp tác</h3>
-                        <ul>
-                            <li>Câu lạc bộ Sinh viên Khởi nghiệp</li>
-                            <li>Ban Quản lý Ký túc xá ĐHQG</li>
-                            <li>Cộng đồng Lập trình Python Trẻ</li>
-                            <li>Chương trình Kỹ năng Tài chính SV</li>
-                        </ul>
-                    </div>
-                </div>
-
                 <div class="footer-bottom">
-                    <span>&copy; 2026 Ví Sinh Viên. Thiết kế dành cho sinh viên học lập trình Web.</span>
+                    <span><strong>Ví Sinh Viên</strong> • Python (Flask) &amp; SQLite</span>
                     <div class="footer-links">
                         <a href="#tong-quan">Tổng quan</a>
                         <a href="#bieu-do">Biểu đồ</a>
@@ -380,6 +366,20 @@
                     </div>
                 </div>
             </footer>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN XÓA (THAY CHO CONFIRM MẶC ĐỊNH) -->
+    <div class="modal-backdrop" id="deleteModal" hidden>
+        <div class="modal-card card" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+            <h3 id="deleteModalTitle">Xác nhận xóa giao dịch</h3>
+            <p class="muted-small" id="deleteModalText">Bạn có chắc muốn xóa giao dịch này? Hành động này không thể hoàn tác.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" id="cancelDeleteBtn">Hủy</button>
+                <form id="confirmDeleteForm" method="POST" action="">
+                    <button type="submit" class="btn btn-danger">Xóa ngay</button>
+                </form>
+            </div>
         </div>
     </div>
 
@@ -432,7 +432,18 @@
             });
         });
 
-        // 2. DARK / LIGHT MODE
+        // 2. TOAST THÔNG BÁO TỰ ĐÓNG SAU 3.5 GIÂY
+        document.querySelectorAll(".toast").forEach((toast) => {
+            const closeBtn = toast.querySelector(".toast-close");
+            const dismiss = () => {
+                toast.classList.add("toast-hide");
+                setTimeout(() => toast.remove(), 250);
+            };
+            if (closeBtn) closeBtn.addEventListener("click", dismiss);
+            setTimeout(dismiss, 3500);
+        });
+
+        // 3. DARK / LIGHT MODE (ĐỒNG BỘ CẢ BIỂU ĐỒ)
         const themeToggle = document.getElementById("themeToggle");
         if (localStorage.getItem("theme") === "dark") {
             document.documentElement.setAttribute("data-theme", "dark");
@@ -442,6 +453,7 @@
             const nextTheme = isDark ? "light" : "dark";
             document.documentElement.setAttribute("data-theme", nextTheme);
             localStorage.setItem("theme", nextTheme);
+            syncChartTheme();
         });
 
         // 3. FORM THÊM GIAO DỊCH: ĐỔI DANH MỤC, NÚT SUBMIT & CHỌN NHANH SỐ TIỀN
@@ -530,9 +542,7 @@
                         <td class="text-right nowrap amount ${tx.type}">${sign}${escapeHtml(tx.amount_vnd)}</td>
                         <td class="text-center nowrap actions">
                             <a href="/edit/${tx.id}" class="btn-link">Sửa</a>
-                            <form action="/delete/${tx.id}" method="POST" class="inline-form" onsubmit="return confirm('Bạn chắc chắn muốn xóa giao dịch này?');">
-                                <button type="submit" class="btn-link danger">Xóa</button>
-                            </form>
+                            <button type="button" class="btn-link danger btn-open-delete" data-id="${tx.id}" data-title="${escapeHtml(tx.title)}">Xóa</button>
                         </td>
                     </tr>`;
             }).join("");
@@ -622,6 +632,25 @@
         // Khởi tạo bảng phân trang ngay khi mở trang
         renderTransactionsTable();
 
+        // MODAL XÁC NHẬN XÓA GIAO DỊCH
+        const deleteModal = document.getElementById("deleteModal");
+        const deleteModalText = document.getElementById("deleteModalText");
+        const confirmDeleteForm = document.getElementById("confirmDeleteForm");
+        const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+
+        txTableContainer.addEventListener("click", (e) => {
+            const btn = e.target.closest(".btn-open-delete");
+            if (!btn) return;
+            confirmDeleteForm.action = `/delete/${btn.dataset.id}`;
+            deleteModalText.textContent = `Bạn có chắc muốn xóa giao dịch "${btn.dataset.title}"?`;
+            deleteModal.hidden = false;
+        });
+
+        cancelDeleteBtn.addEventListener("click", () => { deleteModal.hidden = true; });
+        deleteModal.addEventListener("click", (e) => {
+            if (e.target === deleteModal) deleteModal.hidden = true;
+        });
+
         filterForm.addEventListener("submit", (e) => {
             e.preventDefault(); // Chặn reload trang!
             applyAjaxFilter();
@@ -645,15 +674,43 @@
             applyAjaxFilter();
         });
 
-        // 5. BIỂU ĐỒ CHART.JS VỚI HIỆU ỨNG HOVER NỔI KHỐI & TOOLTIP VNĐ
+        // 5. BIỂU ĐỒ CHART.JS ĐỒNG BỘ DARK MODE & TỔNG CHI TIÊU Ở GIỮA VÒNG TRÒN
         function formatVndJs(val) {
             return Number(val || 0).toLocaleString("vi-VN") + " đ";
         }
 
+        function getChartTheme() {
+            const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+            return {
+                text: isDark ? "#cbd5e1" : "#475569",
+                title: isDark ? "#f8fafc" : "#0f172a",
+                grid: isDark ? "rgba(148, 163, 184, 0.14)" : "rgba(15, 23, 42, 0.08)",
+            };
+        }
+
+        let dailyChartInstance = null;
+        let categoryChartInstance = null;
+
+        function syncChartTheme() {
+            const theme = getChartTheme();
+            if (dailyChartInstance) {
+                dailyChartInstance.options.plugins.legend.labels.color = theme.text;
+                dailyChartInstance.options.scales.x.ticks.color = theme.text;
+                dailyChartInstance.options.scales.y.ticks.color = theme.text;
+                dailyChartInstance.options.scales.y.grid.color = theme.grid;
+                dailyChartInstance.update();
+            }
+            if (categoryChartInstance) {
+                categoryChartInstance.options.plugins.legend.labels.color = theme.text;
+                categoryChartInstance.update();
+            }
+        }
+
+        const initialTheme = getChartTheme();
         const chartData = appData.chartStats;
         const dailyCanvas = document.getElementById("dailyChart");
         if (dailyCanvas && chartData.length > 0) {
-            new Chart(dailyCanvas, {
+            dailyChartInstance = new Chart(dailyCanvas, {
                 type: "bar",
                 data: {
                     labels: chartData.map((d) => d.label),
@@ -661,22 +718,20 @@
                         {
                             label: "Thu nhập",
                             data: chartData.map((d) => d.income),
-                            backgroundColor: "rgba(22, 163, 74, 0.85)",
-                            hoverBackgroundColor: "#22c55e",
-                            hoverBorderColor: "#ffffff",
-                            hoverBorderWidth: 2,
-                            borderRadius: 8,
+                            backgroundColor: "rgba(16, 185, 129, 0.85)",
+                            hoverBackgroundColor: "#10b981",
+                            borderRadius: 6,
                             borderSkipped: false,
+                            barPercentage: 0.65,
                         },
                         {
                             label: "Chi tiêu",
                             data: chartData.map((d) => d.expense),
-                            backgroundColor: "rgba(239, 68, 68, 0.85)",
-                            hoverBackgroundColor: "#f87171",
-                            hoverBorderColor: "#ffffff",
-                            hoverBorderWidth: 2,
-                            borderRadius: 8,
+                            backgroundColor: "rgba(244, 63, 94, 0.85)",
+                            hoverBackgroundColor: "#f43f5e",
+                            borderRadius: 6,
                             borderSkipped: false,
+                            barPercentage: 0.65,
                         },
                     ],
                 },
@@ -686,9 +741,12 @@
                     animation: { duration: 450 },
                     interaction: { mode: "index", intersect: false },
                     plugins: {
-                        legend: { position: "bottom", labels: { usePointStyle: true, padding: 16 } },
+                        legend: {
+                            position: "bottom",
+                            labels: { color: initialTheme.text, usePointStyle: true, padding: 16 },
+                        },
                         tooltip: {
-                            backgroundColor: "rgba(15, 23, 42, 0.92)",
+                            backgroundColor: "rgba(15, 23, 42, 0.94)",
                             padding: 12,
                             cornerRadius: 10,
                             titleFont: { size: 13, weight: "bold" },
@@ -699,9 +757,16 @@
                         },
                     },
                     scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: initialTheme.text },
+                        },
                         y: {
                             beginAtZero: true,
+                            border: { display: false, dash: [4, 4] },
+                            grid: { color: initialTheme.grid },
                             ticks: {
+                                color: initialTheme.text,
                                 callback: (v) => (v >= 1000000 ? (v / 1000000) + "tr" : v.toLocaleString("vi-VN")),
                             },
                         },
@@ -714,13 +779,37 @@
         const catCanvas = document.getElementById("categoryChart");
         if (catCanvas && catData.length > 0) {
             const totalCat = catData.reduce((sum, item) => sum + item.total, 0);
-            new Chart(catCanvas, {
+            const centerTextPlugin = {
+                id: "centerText",
+                afterDraw(chart) {
+                    const meta = chart.getDatasetMeta(0);
+                    if (!meta || !meta.data || !meta.data.length) return;
+                    const { x, y } = meta.data[0];
+                    const theme = getChartTheme();
+                    const ctx = chart.ctx;
+                    ctx.save();
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.font = "600 12px 'Plus Jakarta Sans', system-ui, sans-serif";
+                    ctx.fillStyle = theme.text;
+                    ctx.fillText("Tổng chi", x, y - 10);
+                    ctx.font = "800 15px 'Plus Jakarta Sans', system-ui, sans-serif";
+                    ctx.fillStyle = theme.title;
+                    const shortTotal = totalCat >= 1000000
+                        ? (totalCat / 1000000).toFixed(1).replace(/\.0$/, "") + "tr đ"
+                        : formatVndJs(totalCat);
+                    ctx.fillText(shortTotal, x, y + 10);
+                    ctx.restore();
+                },
+            };
+
+            categoryChartInstance = new Chart(catCanvas, {
                 type: "doughnut",
                 data: {
                     labels: catData.map((c) => c.category),
                     datasets: [{
                         data: catData.map((c) => c.total),
-                        backgroundColor: ["#2563eb", "#16a34a", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899", "#64748b"],
+                        backgroundColor: ["#4f46e5", "#10b981", "#f59e0b", "#f43f5e", "#8b5cf6", "#06b6d4", "#ec4899", "#64748b"],
                         hoverOffset: 9,
                         hoverBorderWidth: 0,
                         borderRadius: 6,
@@ -728,6 +817,7 @@
                         borderWidth: 0,
                     }],
                 },
+                plugins: [centerTextPlugin],
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
@@ -735,9 +825,12 @@
                     cutout: "66%",
                     animation: { animateScale: true, duration: 450 },
                     plugins: {
-                        legend: { position: "right", labels: { usePointStyle: true, padding: 12 } },
+                        legend: {
+                            position: "right",
+                            labels: { color: initialTheme.text, usePointStyle: true, padding: 12 },
+                        },
                         tooltip: {
-                            backgroundColor: "rgba(15, 23, 42, 0.92)",
+                            backgroundColor: "rgba(15, 23, 42, 0.94)",
                             padding: 12,
                             cornerRadius: 10,
                             callbacks: {
