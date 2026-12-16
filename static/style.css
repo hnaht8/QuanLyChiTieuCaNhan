@@ -770,3 +770,50 @@ tbody tr:hover {
 .btn-danger:hover {
     filter: brightness(0.92);
 }
+
+/* NHẬP CSV, ẢNH HÓA ĐƠN & SO SÁNH THÁNG */
+.import-csv-form {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.import-csv-form input[type="file"] {
+    font-size: 0.82rem;
+    color: var(--muted);
+    max-width: 240px;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+}
+
+.receipt-link {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: rgba(79, 70, 229, 0.1);
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-decoration: none;
+}
+
+.receipt-link:hover {
+    text-decoration: underline;
+}
+
+.receipt-preview {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+}

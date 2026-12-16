@@ -146,10 +146,10 @@
                                 </span>
                                 <span class="kpi-label">Tổng Thu Nhập</span>
                             </div>
-                            <span class="kpi-pill pill-income">+{{ income_count }}</span>
+                            <span class="kpi-pill pill-income" id="kpiIncomeCount">+{{ income_count }}</span>
                         </div>
-                        <strong class="kpi-value">{{ total_income | vnd }}</strong>
-                        <span class="kpi-hint">{% if selected_month %}Tháng {{ selected_month }}{% else %}Tất cả thời gian{% endif %}</span>
+                        <strong class="kpi-value" id="kpiIncomeValue">{{ total_income | vnd }}</strong>
+                        <span class="kpi-hint kpi-compare" id="incomeCompareHint">{{ comparison.income_text }}</span>
                     </div>
 
                     <div class="card kpi-card expense">
@@ -160,10 +160,10 @@
                                 </span>
                                 <span class="kpi-label">Tổng Chi Tiêu</span>
                             </div>
-                            <span class="kpi-pill pill-expense">-{{ expense_count }}</span>
+                            <span class="kpi-pill pill-expense" id="kpiExpenseCount">-{{ expense_count }}</span>
                         </div>
-                        <strong class="kpi-value">{{ total_expense | vnd }}</strong>
-                        <span class="kpi-hint">{% if selected_month %}Tháng {{ selected_month }}{% else %}Tất cả thời gian{% endif %}</span>
+                        <strong class="kpi-value" id="kpiExpenseValue">{{ total_expense | vnd }}</strong>
+                        <span class="kpi-hint kpi-compare" id="expenseCompareHint">{{ comparison.expense_text }}</span>
                     </div>
 
                     <div class="card kpi-card balance">
@@ -174,11 +174,11 @@
                                 </span>
                                 <span class="kpi-label">Số Dư Hiện Tại</span>
                             </div>
-                            <span class="kpi-pill {% if balance >= 0 %}pill-income{% else %}pill-expense{% endif %}">
+                            <span class="kpi-pill {% if balance >= 0 %}pill-income{% else %}pill-expense{% endif %}" id="kpiBalancePill">
                                 {% if balance >= 0 %}An toàn{% else %}Âm quỹ{% endif %}
                             </span>
                         </div>
-                        <strong class="kpi-value">{{ balance | vnd }}</strong>
+                        <strong class="kpi-value" id="kpiBalanceValue">{{ balance | vnd }}</strong>
                         <span class="kpi-hint">Thu nhập trừ chi tiêu</span>
                     </div>
 
@@ -188,16 +188,16 @@
                                 <span class="kpi-icon-box icon-budget" aria-hidden="true">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                                 </span>
-                                <span class="kpi-label">Hạn Mức {{ budget_month }}</span>
+                                <span class="kpi-label" id="kpiBudgetLabel">Hạn Mức {{ budget_month }}</span>
                             </div>
-                            <span class="kpi-pill {% if budget_percent >= 100 %}pill-expense{% elif budget_percent >= 80 %}pill-warn{% else %}pill-neutral{% endif %}">
+                            <span class="kpi-pill {% if budget_percent >= 100 %}pill-expense{% elif budget_percent >= 80 %}pill-warn{% else %}pill-neutral{% endif %}" id="kpiBudgetPercent">
                                 {{ budget_percent }}%
                             </span>
                         </div>
                         <div class="progress-track" aria-label="Tiến độ ngân sách">
-                            <div class="progress-fill {% if budget_percent >= 100 %}danger{% elif budget_percent >= 80 %}warn{% endif %}" data-width="{{ [budget_percent, 100] | min }}"></div>
+                            <div class="progress-fill {% if budget_percent >= 100 %}danger{% elif budget_percent >= 80 %}warn{% endif %}" id="kpiBudgetFill" data-width="{{ [budget_percent, 100] | min }}"></div>
                         </div>
-                        <span class="kpi-hint">Đã chi {{ budget_month_expense | vnd }} / {{ monthly_budget | vnd }}</span>
+                        <span class="kpi-hint" id="kpiBudgetHint">Đã chi {{ budget_month_expense | vnd }} / {{ monthly_budget | vnd }}</span>
                         <form action="{{ url_for('update_budget') }}" method="POST" class="budget-inline-form">
                             <label for="monthly_budget" class="sr-only">Hạn mức tháng</label>
                             <input type="number" id="monthly_budget" name="monthly_budget" value="{{ monthly_budget }}" min="1000" step="1" title="Nhập hạn mức chi tiêu tối đa mỗi tháng (VNĐ)">
@@ -210,7 +210,7 @@
                 <section class="charts-grid" id="bieu-do">
                     <div class="card chart-card">
                         <div class="card-header">
-                            <h2>{{ chart_title }}</h2>
+                            <h2 id="dailyChartTitle">{{ chart_title }}</h2>
                             <span class="badge">Biểu đồ cột</span>
                         </div>
                         {% if chart_stats %}
@@ -246,7 +246,7 @@
                                 <p class="muted-small">Làm theo 4 bước đơn giản bên dưới để lưu vào sổ.</p>
                             </div>
 
-                            <form action="{{ url_for('add_transaction') }}" method="POST" class="tx-form">
+                            <form action="{{ url_for('add_transaction') }}" method="POST" enctype="multipart/form-data" class="tx-form">
                                 <!-- Bước 1 -->
                                 <div class="form-step">
                                     <div class="step-label">1. Đây là khoản tiền gì?</div>
@@ -295,6 +295,10 @@
                                         </select>
                                     </div>
                                     <input type="text" id="note" name="note" placeholder="Ghi chú thêm (không bắt buộc)..." aria-label="Ghi chú">
+                                    <div class="form-group" style="margin-top: 10px;">
+                                        <label for="receipt_image" class="muted-small">Ảnh hóa đơn (tùy chọn)</label>
+                                        <input type="file" id="receipt_image" name="receipt_image" accept="image/*">
+                                    </div>
                                 </div>
 
                                 <button type="submit" id="submitTxBtn" class="btn btn-primary btn-full">Lưu Khoản Chi</button>
@@ -303,18 +307,20 @@
 
                         <section class="card" id="danh-muc">
                             <h2>Chi Tiết Theo Danh Mục</h2>
-                            {% if category_stats %}
-                                <ul class="category-list">
-                                    {% for item in category_stats %}
-                                        <li>
-                                            <span>{{ item.category }}</span>
-                                            <strong>{{ item.total | vnd }}</strong>
-                                        </li>
-                                    {% endfor %}
-                                </ul>
-                            {% else %}
-                                <p class="empty-text">Chưa có khoản chi nào.</p>
-                            {% endif %}
+                            <div id="categoryListWrap">
+                                {% if category_stats %}
+                                    <ul class="category-list">
+                                        {% for item in category_stats %}
+                                            <li>
+                                                <span>{{ item.category }}</span>
+                                                <strong>{{ item.total | vnd }}</strong>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <p class="empty-text">Chưa có khoản chi nào.</p>
+                                {% endif %}
+                            </div>
                         </section>
                     </div>
 
@@ -349,6 +355,13 @@
 
                             <div id="txTableContainer"></div>
                             <div id="paginationBar" class="pagination-bar" style="display: none;"></div>
+
+                            <!-- Nhập dữ liệu từ file CSV -->
+                            <form action="{{ url_for('import_csv') }}" method="POST" enctype="multipart/form-data" class="import-csv-form">
+                                <span class="muted-small"><strong>Nhập nhanh CSV:</strong></span>
+                                <input type="file" name="csv_file" accept=".csv" required>
+                                <button type="submit" class="btn btn-outline btn-sm">Nhập CSV</button>
+                            </form>
                         </section>
                     </div>
                 </div>
@@ -531,12 +544,16 @@
             const rowsHtml = visibleRows.map((tx) => {
                 const sign = tx.type === "income" ? "+" : "-";
                 const noteHtml = tx.note ? `<div class="tx-note">${escapeHtml(tx.note)}</div>` : "";
+                const receiptHtml = tx.receipt_image
+                    ? `<a href="/static/uploads/${escapeHtml(tx.receipt_image)}" target="_blank" class="receipt-link">Xem hóa đơn</a>`
+                    : "";
                 return `
                     <tr>
                         <td class="nowrap date-cell">${escapeHtml(tx.date)}</td>
                         <td>
                             <div class="tx-title">${escapeHtml(tx.title)}</div>
                             ${noteHtml}
+                            ${receiptHtml}
                         </td>
                         <td><span class="badge">${escapeHtml(tx.category)}</span></td>
                         <td class="text-right nowrap amount ${tx.type}">${sign}${escapeHtml(tx.amount_vnd)}</td>
@@ -603,6 +620,58 @@
             });
         }
 
+        function syncDashboardStats(data) {
+            const s = data.summary;
+            const b = data.budget;
+            const c = data.comparison;
+
+            document.getElementById("kpiIncomeValue").textContent = s.total_income_vnd;
+            document.getElementById("kpiIncomeCount").textContent = `+${s.income_count}`;
+            document.getElementById("kpiExpenseValue").textContent = s.total_expense_vnd;
+            document.getElementById("kpiExpenseCount").textContent = `-${s.expense_count}`;
+            document.getElementById("kpiBalanceValue").textContent = s.balance_vnd;
+
+            const balPill = document.getElementById("kpiBalancePill");
+            balPill.textContent = s.balance >= 0 ? "An toàn" : "Âm quỹ";
+            balPill.className = `kpi-pill ${s.balance >= 0 ? "pill-income" : "pill-expense"}`;
+
+            document.getElementById("incomeCompareHint").textContent = c.income_text;
+            document.getElementById("expenseCompareHint").textContent = c.expense_text;
+
+            document.getElementById("kpiBudgetLabel").textContent = `Hạn Mức ${b.budget_month}`;
+            document.getElementById("kpiBudgetPercent").textContent = `${b.budget_percent}%`;
+            document.getElementById("kpiBudgetHint").textContent = `Đã chi ${b.budget_month_expense_vnd} / ${b.monthly_budget_vnd}`;
+            const fill = document.getElementById("kpiBudgetFill");
+            fill.style.width = `${Math.min(b.budget_percent, 100)}%`;
+            fill.className = `progress-fill ${b.budget_percent >= 100 ? "danger" : (b.budget_percent >= 80 ? "warn" : "")}`;
+
+            const catWrap = document.getElementById("categoryListWrap");
+            if (data.category_stats.length > 0) {
+                catWrap.innerHTML = `<ul class="category-list">${data.category_stats.map(
+                    (item) => `<li><span>${escapeHtml(item.category)}</span><strong>${escapeHtml(item.total_vnd)}</strong></li>`
+                ).join("")}</ul>`;
+            } else {
+                catWrap.innerHTML = `<p class="empty-text">Chưa có khoản chi nào.</p>`;
+            }
+
+            const chartTitleEl = document.getElementById("dailyChartTitle");
+            if (chartTitleEl) chartTitleEl.textContent = data.chart_title;
+
+            if (dailyChartInstance) {
+                dailyChartInstance.data.labels = data.chart_stats.map((d) => d.label);
+                dailyChartInstance.data.datasets[0].data = data.chart_stats.map((d) => d.income);
+                dailyChartInstance.data.datasets[1].data = data.chart_stats.map((d) => d.expense);
+                dailyChartInstance.update();
+            }
+
+            if (categoryChartInstance) {
+                currentTotalCat = data.category_stats.reduce((sum, item) => sum + item.total, 0);
+                categoryChartInstance.data.labels = data.category_stats.map((item) => item.category);
+                categoryChartInstance.data.datasets[0].data = data.category_stats.map((item) => item.total);
+                categoryChartInstance.update();
+            }
+        }
+
         async function applyAjaxFilter() {
             const params = new URLSearchParams({
                 q: filterQ.value.trim(),
@@ -622,6 +691,7 @@
                 currentPage = 1;
                 exportCsvBtn.href = `/export?${params.toString()}`;
                 renderTransactionsTable();
+                syncDashboardStats(data);
             } catch (err) {
                 filterForm.submit();
             } finally {
@@ -777,8 +847,8 @@
 
         const catData = appData.categoryStats;
         const catCanvas = document.getElementById("categoryChart");
+        let currentTotalCat = catData.reduce((sum, item) => sum + item.total, 0);
         if (catCanvas && catData.length > 0) {
-            const totalCat = catData.reduce((sum, item) => sum + item.total, 0);
             const centerTextPlugin = {
                 id: "centerText",
                 afterDraw(chart) {
@@ -795,9 +865,9 @@
                     ctx.fillText("Tổng chi", x, y - 10);
                     ctx.font = "800 15px 'Plus Jakarta Sans', system-ui, sans-serif";
                     ctx.fillStyle = theme.title;
-                    const shortTotal = totalCat >= 1000000
-                        ? (totalCat / 1000000).toFixed(1).replace(/\.0$/, "") + "tr đ"
-                        : formatVndJs(totalCat);
+                    const shortTotal = currentTotalCat >= 1000000
+                        ? (currentTotalCat / 1000000).toFixed(1).replace(/\.0$/, "") + "tr đ"
+                        : formatVndJs(currentTotalCat);
                     ctx.fillText(shortTotal, x, y + 10);
                     ctx.restore();
                 },
@@ -836,7 +906,7 @@
                             callbacks: {
                                 label: (ctx) => {
                                     const val = ctx.parsed;
-                                    const pct = totalCat > 0 ? ((val / totalCat) * 100).toFixed(1) : 0;
+                                    const pct = currentTotalCat > 0 ? ((val / currentTotalCat) * 100).toFixed(1) : 0;
                                     return ` ${ctx.label}: ${formatVndJs(val)} (${pct}%)`;
                                 },
                             },

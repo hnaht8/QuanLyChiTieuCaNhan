@@ -45,11 +45,17 @@ def init_db():
             category TEXT NOT NULL,
             date TEXT NOT NULL,
             note TEXT DEFAULT '',
+            receipt_image TEXT DEFAULT '',
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (user_id) REFERENCES users (id)
         )
         """
     )
+
+    # Nếu database cũ chưa có cột receipt_image thì tự động thêm cột mới
+    tx_cols = [row["name"] for row in conn.execute("PRAGMA table_info(transactions)").fetchall()]
+    if "receipt_image" not in tx_cols:
+        conn.execute("ALTER TABLE transactions ADD COLUMN receipt_image TEXT DEFAULT ''")
 
     # 3. Bảng lưu cài đặt (vd: hạn mức ngân sách tháng của từng user)
     conn.execute(

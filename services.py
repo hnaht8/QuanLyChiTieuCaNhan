@@ -1,7 +1,27 @@
-"""Các hàm xử lý số liệu & truy vấn SQLite (tách nhỏ để index() gọn và dễ đọc)."""
+"""Các hàm xử lý số liệu, lưu ảnh hóa đơn & truy vấn SQLite."""
 
+import uuid
 from datetime import date
+from pathlib import Path
 from seed_data import EXPENSE_CATEGORIES, INCOME_CATEGORIES
+
+UPLOAD_FOLDER = Path(__file__).parent / "static" / "uploads"
+ALLOWED_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+
+
+def save_receipt_image(file):
+    """Lưu ảnh hóa đơn vào static/uploads/ và trả về tên file (hoặc '' nếu không có)."""
+    if not file or not file.filename:
+        return ""
+
+    ext = Path(file.filename).suffix.lower()
+    if ext not in ALLOWED_IMAGE_EXTENSIONS:
+        return ""
+
+    UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
+    new_name = f"receipt_{uuid.uuid4().hex[:12]}{ext}"
+    file.save(UPLOAD_FOLDER / new_name)
+    return new_name
 
 
 def format_vnd(value):
@@ -168,6 +188,41 @@ def get_chart_data(conn, user_id, selected_month):
     return [dict(row) for row in rows], title
 
 
+def _calc_percent_text(current_val, prev_val, label):
+    """Tạo câu so sánh % giữa tháng hiện tại và tháng trước."""
+    if prev_val == 0:
+        return "Chưa có dữ liệu tháng trước"
+    diff = current_val - prev_val
+    pct = round(abs(diff) / prev_val * 100, 1)
+    if diff > 0:
+        return f"{label} tăng {pct}% so với tháng trước"
+    if diff < 0:
+        return f"{label} giảm {pct}% so với tháng trước"
+    return f"{label} bằng tháng trước"
+
+
+def get_month_comparison(conn, user_id, selected_month):
+    """So sánh tổng thu & chi của tháng đang xem với tháng liền trước."""
+    target_month = selected_month if selected_month else date.today().strftime("%Y-%m")
+    year_str, month_str = target_month.split("-")
+    year, month = int(year_str), int(month_str)
+
+    if month == 1:
+        prev_month = f"{year - 1:04d}-12"
+    else:
+        prev_month = f"{year:04d}-{month - 1:02d}"
+
+    curr = get_summary(conn, user_id, target_month)
+    prev = get_summary(conn, user_id, prev_month)
+
+    return {
+        "target_month": target_month,
+        "prev_month": prev_month,
+        "income_text": _calc_percent_text(curr["total_income"], prev["total_income"], f"Tháng {month_str}"),
+        "expense_text": _calc_percent_text(curr["total_expense"], prev["total_expense"], f"Tháng {month_str}"),
+    }
+
+
 def build_app_payload(transactions, chart_stats, category_stats):
     """Đóng gói dữ liệu sạch dạng dict/JSON để JavaScript trên trình duyệt sử dụng."""
     return {
@@ -184,6 +239,7 @@ def build_app_payload(transactions, chart_stats, category_stats):
                 "category": tx["category"],
                 "type": tx["type"],
                 "amount_vnd": format_vnd(tx["amount"]),
+                "receipt_image": tx["receipt_image"] or "",
             }
             for tx in transactions
         ],
