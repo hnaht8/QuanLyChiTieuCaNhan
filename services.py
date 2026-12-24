@@ -6,17 +6,16 @@ from pathlib import Path
 from seed_data import EXPENSE_CATEGORIES, INCOME_CATEGORIES
 
 UPLOAD_FOLDER = Path(__file__).parent / "static" / "uploads"
-ALLOWED_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+ALLOWED_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif"} # cho phép định dạng ảnh .png, .jpg, .jpeg, .webp, .gif.
 
 
 def save_receipt_image(file):
     """Lưu ảnh hóa đơn vào static/uploads/ và trả về tên file (hoặc '' nếu không có)."""
     if not file or not file.filename:
         return ""
-
     ext = Path(file.filename).suffix.lower()
     if ext not in ALLOWED_IMAGE_EXTENSIONS:
-        return ""
+        raise ValueError("Chỉ hỗ trợ file ảnh hóa đơn (.png, .jpg, .jpeg, .webp, .gif).")
 
     UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
     new_name = f"receipt_{uuid.uuid4().hex[:12]}{ext}"

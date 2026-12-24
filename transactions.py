@@ -170,7 +170,11 @@ def register_transaction_routes(app):
         if tx_type not in ("expense", "income"):
             tx_type = "expense"
 
-        receipt_image = save_receipt_image(request.files.get("receipt_image"))
+        try:
+            receipt_image = save_receipt_image(request.files.get("receipt_image"))
+        except ValueError as exc:
+            flash(str(exc), "error")
+            return redirect(url_for("index"))
 
         conn = get_db_connection()
         conn.execute(
@@ -227,7 +231,12 @@ def register_transaction_routes(app):
                 flash("Số tiền phải là số nguyên dương.", "error")
                 return redirect(url_for("edit_transaction", tx_id=tx_id))
 
-            new_receipt = save_receipt_image(request.files.get("receipt_image"))
+            try:
+                new_receipt = save_receipt_image(request.files.get("receipt_image"))
+            except ValueError as exc:
+                conn.close()
+                flash(str(exc), "error")
+                return redirect(url_for("edit_transaction", tx_id=tx_id))
             receipt_image = new_receipt if new_receipt else (tx["receipt_image"] or "")
 
             conn.execute(
