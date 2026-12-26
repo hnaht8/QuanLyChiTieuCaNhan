@@ -45,6 +45,7 @@ body {
     color: var(--text);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
 }
 
 .sr-only {
@@ -148,21 +149,25 @@ body {
     align-items: center; gap: 16px; position: sticky; top: 0; z-index: 20;
 }
 
-.topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.topbar-left > div { min-width: 0; }
 .page-title { font-size: 1.2rem; font-weight: 700; }
 .page-subtitle { font-size: 0.8rem; color: var(--muted); }
 .topbar-right { display: flex; align-items: center; gap: 10px; }
+.topbar-right .btn { white-space: nowrap; }
 
 .user-chip {
     display: flex; align-items: center; gap: 8px;
     padding: 4px 10px 4px 4px; border: 1px solid var(--border);
     border-radius: 999px; background: var(--surface-2);
+    min-width: 0;
 }
 .avatar {
     width: 28px; height: 28px; border-radius: 50%; background: var(--primary);
     color: #fff; font-size: 0.75rem; font-weight: 700; display: grid; place-items: center;
+    flex-shrink: 0;
 }
-.user-name { font-size: 0.85rem; font-weight: 600; }
+.user-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
 
 .content-body {
     flex: 1; padding: 24px 28px; max-width: 1280px; width: 100%; margin: 0 auto;
@@ -195,9 +200,10 @@ body {
 .card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow);
+    min-width: 0;
 }
 .card h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; }
-.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .card-header h2 { margin-bottom: 0; }
 
 .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
@@ -225,7 +231,7 @@ body {
 .progress-fill.danger { background: var(--expense); }
 
 .budget-inline-form { display: flex; gap: 6px; margin-top: 2px; }
-.budget-inline-form input { padding: 5px 8px; font-size: 0.82rem; }
+.budget-inline-form input { padding: 5px 8px; font-size: 0.82rem; min-width: 0; }
 .btn-mini {
     padding: 5px 10px; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--border);
     background: var(--surface-2); color: var(--text); border-radius: 8px; cursor: pointer; white-space: nowrap;
@@ -237,6 +243,7 @@ body {
 .chart-box { position: relative; height: 250px; }
 
 .workspace-grid { display: grid; grid-template-columns: 365px 1fr; gap: 20px; align-items: start; }
+.form-column, .table-column { min-width: 0; }
 
 /* FORM DỄ HIỂU THEO BƯỚC */
 .form-card-head { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
@@ -303,7 +310,7 @@ input:focus, select:focus { outline: 2px solid rgba(37, 99, 235, 0.25); border-c
     border-bottom: 1px dashed var(--border); font-size: 0.92rem;
 }
 
-.list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.list-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .list-header h2 { margin-bottom: 0; }
 .muted-small { font-size: 0.82rem; color: var(--muted); }
 
@@ -485,7 +492,68 @@ th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; colo
 
 @media (max-width: 600px) {
     .content-body, .topbar, .site-footer { padding-left: 16px; padding-right: 16px; }
+    .content-body { padding-top: 16px; padding-bottom: 16px; }
+    .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    .topbar-left { width: 100%; }
+    .page-title { font-size: 1.05rem; line-height: 1.3; }
+    .page-subtitle { font-size: 0.76rem; }
+    .topbar-right {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .topbar-right .btn { padding: 7px 10px; font-size: 0.8rem; flex-shrink: 0; }
+    .user-chip { padding: 3px 8px 3px 3px; }
+    .user-name {
+        font-size: 0.8rem;
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .toast-stack { left: 16px; right: 16px; top: 12px; max-width: none; }
+    .card { padding: 16px; margin-bottom: 16px; }
+    .hero-compact { padding: 16px; margin-bottom: 16px; }
+    .hero-compact-left h2 { font-size: 1.15rem; }
+    .hero-compact-actions { width: 100%; }
+    .hero-compact-actions .btn { width: 100%; }
     .summary-grid, .footer-grid, .form-row { grid-template-columns: 1fr; }
+    .summary-grid { gap: 12px; margin-bottom: 16px; }
+    .charts-grid { gap: 16px; margin-bottom: 16px; }
+    .chart-box { height: 260px; }
+    .workspace-grid { gap: 16px; }
+    .segmented label { font-size: 0.78rem; padding: 8px 4px; }
+    input, select { font-size: 16px; }
+    .filter-bar { flex-direction: column; padding: 10px; }
+    .filter-bar .filter-search,
+    .filter-bar input[type="month"],
+    .filter-bar select,
+    .filter-bar .btn { width: 100%; min-width: 0; flex: none; }
+    .table-wrap { margin: 0 -4px; padding: 0 4px; -webkit-overflow-scrolling: touch; }
+    th, td { padding: 10px 8px; font-size: 0.84rem; }
+    .pagination-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+    .pagination-controls { justify-content: center; }
+    .page-btn.page-toggle { margin-left: 0; }
+    .import-csv-form { flex-direction: column; align-items: stretch; }
+    .import-csv-form input[type="file"] { max-width: none; width: 100%; }
+    .csv-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+    .csv-actions .btn { width: 100%; }
+    .footer-bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .footer-links { flex-wrap: wrap; gap: 12px; }
+    .auth-card { padding: 20px; }
+    .auth-brand h1 { font-size: 1.12rem; }
+    .demo-box { flex-direction: column; align-items: stretch; }
+    .demo-box .btn-mini { width: 100%; padding: 8px 12px; }
+    .modal-card { padding: 20px; }
+    .modal-actions { flex-direction: column-reverse; }
+    .modal-actions .btn,
+    .modal-actions form { width: 100%; }
 }
 
 /* AUTH PAGES (ĐĂNG NHẬP / ĐĂNG KÝ) */
@@ -786,6 +854,12 @@ tbody tr:hover {
     font-size: 0.82rem;
     color: var(--muted);
     max-width: 240px;
+}
+
+.csv-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .btn-sm {
